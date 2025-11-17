@@ -15,22 +15,30 @@ endif(OPENMP_FOUND)
 set(CMAKE_CXX_FLAGS_RELEASE "-O3 -Wall -Wextra ${CMAKE_CXX_FLAGS} -fopenmp -O3 -ftree-vectorize -funroll-loops")
 
 
+
 find_package(ament_cmake REQUIRED)
 find_package(glog REQUIRED)
 
-
-install(DIRECTORY "include"
-  DESTINATION share/${PROJECT_NAME})
+# Header-only library target
+add_library(minkindr INTERFACE)
+target_include_directories(minkindr INTERFACE
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
 
 install(DIRECTORY include/
-  DESTINATION include/
+  DESTINATION include
 )
 
-#TODO  gtest
-
-ament_export_include_directories(
-  include
+install(TARGETS minkindr EXPORT minkindrTargets)
+install(EXPORT minkindrTargets
+  FILE minkindrTargets.cmake
+  NAMESPACE minkindr::
+  DESTINATION lib/cmake/minkindr
 )
+
+ament_export_targets(minkindrTargets)
+ament_export_include_directories(include)
 
 ament_package()
 
